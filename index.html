@@ -1058,15 +1058,23 @@ textarea.input{resize:vertical;min-height:92px}
 
 /* ------------------------------ configuration --------------------------- */
 const CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-SUPABASE-ANON-PUBLIC-KEY',
+  SUPABASE_URL: 'https://uhnydggrcmapltxqjxfp.supabase.co',
+  // Publishable anon key — safe to ship in the browser; every table is guarded by RLS.
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVobnlkZ2dyY21hcGx0eHFqeGZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjgwNzIsImV4cCI6MjExMjIwNDA3Mn0.tO34d8TeyQwL70gdMptuEt2mIy6S-OOuuXTRPcrJWEE',
   // Optional TURN server (strongly recommended for production / mobile NATs).
   TURN: { urls: '', username: '', credential: '' }
 };
 
+const BUILD = '2026-12-07.2';
 const CONFIGURED =
   !/YOUR-PROJECT-REF/.test(CONFIG.SUPABASE_URL) &&
   !/YOUR-SUPABASE-ANON/.test(CONFIG.SUPABASE_ANON_KEY);
+
+if (CONFIGURED) {
+  try {
+    console.info('[Aether] build ' + BUILD + ' · Supabase project ' + new URL(CONFIG.SUPABASE_URL).host);
+  } catch (e) {}
+}
 
 /* ------------------------------ tiny helpers ---------------------------- */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1437,8 +1445,10 @@ async function boot() {
   if (!CONFIGURED) {
     const b = $('#setupBanner');
     b.classList.remove('hidden');
-    b.innerHTML = 'Setup needed: open <code>index.html</code> and set <code>CONFIG.SUPABASE_URL</code> and ' +
-      '<code>CONFIG.SUPABASE_ANON_KEY</code>, then run <code>supabase_setup.sql</code> in your Supabase project.';
+    b.innerHTML = '<strong>This copy of index.html is not configured.</strong> ' +
+      'It still contains the placeholder project URL. Download the latest <code>index.html</code> ' +
+      'from the chat (the configured build prints its project host in the browser console), ' +
+      'or edit <code>CONFIG.SUPABASE_URL</code> and <code>CONFIG.SUPABASE_ANON_KEY</code> at the top of the script.';
   }
 
   sb.auth.onAuthStateChange(async (event, session) => {
