@@ -1065,7 +1065,7 @@ const CONFIG = {
   TURN: { urls: '', username: '', credential: '' }
 };
 
-const BUILD = '2026-12-07.2';
+const BUILD = '2026-12-07.3';
 const CONFIGURED =
   !/YOUR-PROJECT-REF/.test(CONFIG.SUPABASE_URL) &&
   !/YOUR-SUPABASE-ANON/.test(CONFIG.SUPABASE_ANON_KEY);
@@ -1136,6 +1136,14 @@ function cleanError(err) {
   };
   for (const k of Object.keys(map)) if (m.indexOf(k) === 0) return map[k];
   if (m.indexOf('RATE_LIMIT') === 0) return 'Slow down a little — you are sending things too quickly.';
+  if (/email rate limit exceeded|over_email_send_rate_limit|email.*rate limit/i.test(m)) {
+    return 'Your project\'s email sender is throttled (the free mailer allows only a couple of messages per hour). ' +
+           'Either wait an hour, or turn off “Confirm email” in Supabase → Authentication → Sign In / Providers → Email.';
+  }
+  if (/For security purposes, you can only request this after/i.test(m)) {
+    const secs = (m.match(/(\d+)\s*seconds/i) || [])[1];
+    return 'Please wait ' + (secs ? secs + ' seconds' : 'a moment') + ' before trying again.';
+  }
   if (/Invalid login credentials/i.test(m)) return 'That email and password combination is incorrect.';
   if (/already registered/i.test(m)) return 'An account with this email already exists. Try signing in.';
   if (/Email not confirmed/i.test(m)) return 'Please verify your email first — check your inbox.';
