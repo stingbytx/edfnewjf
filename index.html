@@ -664,7 +664,7 @@ textarea.input{resize:vertical;min-height:92px}
           <button class="btn btn-primary btn-block" type="submit">Update password</button>
         </form>
 
-        <div class="auth-foot" style="margin-top:1.1rem;font-size:.72rem;color:#5B6472">
+        <div class="auth-foot" style="margin-top:1.1rem;font-size:.72rem;color:#5B6472" id="buildLine">
           Protected by Supabase Auth · Your password is never stored by us
         </div>
       </div>
@@ -1441,6 +1441,14 @@ $('#settingsLogout').onclick = signOut;
 
 /* =============================== BOOT =================================== */
 async function boot() {
+  // visible build identity — makes it obvious which copy of the file is running
+  const bl = $('#buildLine');
+  if (bl) {
+    let host = 'unconfigured';
+    try { host = new URL(CONFIG.SUPABASE_URL).host; } catch (e) {}
+    bl.textContent = 'Aether build ' + BUILD + ' · ' + (CONFIGURED ? 'connected to ' + host : 'NOT configured');
+    bl.style.color = CONFIGURED ? '#6B7280' : '#FBCFE8';
+  }
   if (!sb) return;
   if (!CONFIGURED) {
     const b = $('#setupBanner');
