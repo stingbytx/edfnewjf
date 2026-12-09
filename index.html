@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0A0609" />
 
-<title>PemPiyasa - Where Your Love Story Begins | Dating App in Sri Lanka</title>
+<title>PemPiyasa – Where Your Love Story Begins | Dating App in Sri Lanka</title>
 <meta name="description" content="PemPiyasa is Sri Lanka’s modern dating platform. Meet new people, start real conversations and find meaningful connections. Free for adults 18+." />
 <meta name="keywords" content="Dating app Sri Lanka, Sri Lanka dating app, online dating Sri Lanka, dating site Sri Lanka, Sri Lankan dating website, meet singles Sri Lanka, Sri Lankan singles, find love Sri Lanka, free dating app Sri Lanka, meet new people Sri Lanka, dating platform Sri Lanka, online dating for Sri Lankan singles, meaningful relationships Sri Lanka, Sinhala dating app, සිංහල Dating App, ශ්‍රී ලංකාවේ Dating App, pempiyasa, pem piyasa" />
 <link rel="canonical" href="https://pempiyasa.lk/" />
@@ -252,6 +252,8 @@ textarea.input{resize:vertical;min-height:92px}
 .sidebar .brand .logo-mark{height:28px}
 .mobile-logo .logo-mark{height:24px}
 .brand{font-size:1.28rem;letter-spacing:-.02em}
+.brand-text{display:inline-block;transform:translateY(-.06em)}
+@media (max-width:400px){.brand-text{transform:translateY(-.04em)}}
 .auth-copy{position:relative;z-index:1;max-width:560px}
 .auth-copy h1{font-size:clamp(1.9rem,2.55vw,2.45rem);line-height:1.12;font-weight:600;margin:0 0 1.1rem;text-wrap:balance}
 .grad-text{background:linear-gradient(105deg,#fff 10%,#FFB8CC 45%,#FFC0A6 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -596,7 +598,12 @@ textarea.input{resize:vertical;min-height:92px}
 
 /* ------------------------------- responsive ------------------------------- */
 @media (max-width:1180px){
-  .home-grid{grid-template-columns:1fr}
+  .home-grid{display:flex;flex-direction:column;grid-template-columns:1fr}
+  .home-grid>div{display:contents}
+  .home-grid .hero{order:1}
+  .home-grid>aside{order:2}
+  .home-grid .section-head{order:3}
+  .home-grid #recentList{order:4}
   .profile-grid{grid-template-columns:1fr}
 }
 @media (max-width:980px){
@@ -721,7 +728,7 @@ textarea.input{resize:vertical;min-height:92px}
     <div class="auth-art">
       <div class="brand">
         <span class="logo-mark" aria-hidden="true"></span>
-        PemPiyasa
+        <span class="brand-text">PemPiyasa</span>
       </div>
       <div class="auth-copy">
         <h1>Discover someone special,<br><span class="grad-text">one connection at a time.</span></h1>
@@ -870,7 +877,7 @@ textarea.input{resize:vertical;min-height:92px}
     <aside class="sidebar">
       <div class="brand" style="padding:0 .4rem">
         <span class="logo-mark" aria-hidden="true"></span>
-        PemPiyasa
+        <span class="brand-text">PemPiyasa</span>
       </div>
 
       <button class="side-user" id="sideUser">
@@ -1263,7 +1270,7 @@ textarea.input{resize:vertical;min-height:92px}
       <button class="doc-back" id="docBack" type="button" aria-label="Back">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
-      <div class="brand" style="font-size:1rem"><span class="logo-mark" aria-hidden="true"></span> PemPiyasa</div>
+      <div class="brand" style="font-size:1rem"><span class="logo-mark" aria-hidden="true"></span> <span class="brand-text">PemPiyasa</span></div>
       <div class="doc-top-actions">
         <button class="btn btn-sm" type="button" data-doc="about">About</button>
         <button class="btn btn-sm" type="button" data-doc="terms">Terms</button>
@@ -1729,7 +1736,7 @@ const CONFIG = {
   TURN: { urls: '', username: '', credential: '' }
 };
 
-const BUILD = '2026-12-08.4';
+const BUILD = '2026-12-09.1';
 const CONFIGURED =
   !/YOUR-PROJECT-REF/.test(CONFIG.SUPABASE_URL) &&
   !/YOUR-SUPABASE-ANON/.test(CONFIG.SUPABASE_ANON_KEY);
@@ -2201,6 +2208,7 @@ async function enterApp() {
   await refreshNotifications();
   subscribeNotifications();
   startHeartbeat();
+  startOnlineTicker();
   setDefaultMode(profile.pref_mode || 'text');
   navigate('home');
 }
@@ -2362,7 +2370,7 @@ function navigate(view) {
 
   if (view === 'favorites') loadFavorites();
   if (view === 'notifications') loadNotifications();
-  if (view === 'home') refreshDashboard();
+  if (view === 'home') { refreshDashboard(); refreshOnlineCount(); }
   if (view === 'video') reflectVideoIdle();
 }
 
@@ -2396,17 +2404,39 @@ $('#defaultMode').onchange = async e => {
   await sb.from('profiles').update({ pref_mode: STATE.mode }).eq('id', STATE.user.id);
 };
 
+// Live presence: cheap head-count, refreshed on a timer so the dashboard shows
+// who is online right now without a page reload.
+async function refreshOnlineCount() {
+  if (!STATE.user) return;
+  const since = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  try {
+    const { count, error } = await sb.from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .gt('last_seen', since);
+    if (error) return;
+    const n = count || 0;
+    $('#onlineCount').textContent = n;
+    $('#heroOnline').textContent = n;
+    $('#statOnline').textContent = n;
+  } catch (e) { /* offline: keep the last value */ }
+}
+
+let onlineTimer = null;
+function startOnlineTicker() {
+  stopOnlineTicker();
+  onlineTimer = setInterval(() => {
+    if (document.hidden) return;
+    if (!$('#view-home').classList.contains('on')) return;
+    refreshOnlineCount();
+  }, 15000);
+}
+function stopOnlineTicker() {
+  if (onlineTimer) { clearInterval(onlineTimer); onlineTimer = null; }
+}
+
 async function refreshDashboard() {
   if (!STATE.user) return;
-  // online count
-  const since = new Date(Date.now() - 2 * 60 * 1000).toISOString();
-  const { count } = await sb.from('profiles')
-    .select('id', { count: 'exact', head: true })
-    .gt('last_seen', since);
-  const n = count || 0;
-  $('#onlineCount').textContent = n;
-  $('#heroOnline').textContent = n;
-  $('#statOnline').textContent = n;
+  await refreshOnlineCount();
 
   // sessions
   const { data: sessions } = await sb.from('chat_sessions')
@@ -3688,7 +3718,13 @@ async function loadAdminReports() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
 });
-window.addEventListener('online', () => toast('Back online.', 'success'));
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && STATE.user && $('#view-home').classList.contains('on')) refreshOnlineCount();
+});
+window.addEventListener('focus', () => {
+  if (STATE.user && $('#view-home').classList.contains('on')) refreshOnlineCount();
+});
+window.addEventListener('online', () => { toast('Back online.', 'success'); refreshOnlineCount(); });
 window.addEventListener('offline', () => toast('You are offline. Reconnecting when the network returns.', 'error'));
 
 /* ================================ START ================================= */
