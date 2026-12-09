@@ -247,13 +247,13 @@ textarea.input{resize:vertical;min-height:92px}
 .auth-note{position:absolute;left:3.4rem;right:3.4rem;bottom:2.4rem;z-index:2;font-size:.75rem;color:#6B5F66}
 .auth-art::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,45,107,.28),transparent 60%)}
 .brand{display:flex;align-items:center;gap:.7rem;font-size:1.18rem;font-weight:600;letter-spacing:-.01em;position:relative;z-index:1}
-.logo-mark{display:block;height:34px;aspect-ratio:131/207;background-image:var(--logo);background-size:contain;background-repeat:no-repeat;background-position:center;flex:none;filter:drop-shadow(0 8px 18px rgba(255,45,107,.35))}
-.auth-art .brand .logo-mark{height:46px}
-.sidebar .brand .logo-mark{height:28px}
-.mobile-logo .logo-mark{height:24px}
+.logo-mark{display:block;height:40px;aspect-ratio:131/207;background-image:var(--logo);background-size:contain;background-repeat:no-repeat;background-position:center;flex:none;filter:drop-shadow(0 8px 18px rgba(255,45,107,.35))}
+.auth-art .brand .logo-mark{height:56px}
+.sidebar .brand .logo-mark{height:34px}
+.mobile-logo .logo-mark{height:28px}
 .brand{font-size:1.28rem;letter-spacing:-.02em}
-.brand-text{display:inline-block;transform:translateY(-.06em)}
-@media (max-width:400px){.brand-text{transform:translateY(-.04em)}}
+.brand-text{display:inline-block;transform:translateY(.045em)}
+@media (max-width:400px){.brand-text{transform:translateY(.03em)}}
 .auth-copy{position:relative;z-index:1;max-width:560px}
 .auth-copy h1{font-size:clamp(1.9rem,2.55vw,2.45rem);line-height:1.12;font-weight:600;margin:0 0 1.1rem;text-wrap:balance}
 .grad-text{background:linear-gradient(105deg,#fff 10%,#FFB8CC 45%,#FFC0A6 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -531,7 +531,7 @@ textarea.input{resize:vertical;min-height:92px}
   border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;transition:.25s var(--ease)}
 .doc-back:hover{background:rgba(255,255,255,.12);transform:translateX(-1px)}
 .doc-top .brand{flex:1;min-width:0}
-.doc-top .logo-mark{height:24px}
+.doc-top .logo-mark{height:28px}
 .doc-top-actions{display:flex;gap:.35rem}
 .doc-top-actions .btn{padding:.4rem .7rem;font-size:.76rem}
 .doc-wrap{max-width:840px;margin:0 auto;padding:2.2rem 1.3rem 5.5rem}
@@ -614,7 +614,7 @@ textarea.input{resize:vertical;min-height:92px}
   .sidebar{display:none}
   .mobile-only{display:grid!important}
   .mobile-logo{display:flex;align-items:center;gap:.55rem;font-family:'Sora';font-weight:600;font-size:1rem}
-  .mobile-logo .logo-mark{height:26px}
+  .mobile-logo .logo-mark{height:30px}
   .topbar{padding:1rem 1.1rem .7rem}
   .views{padding:0 1.1rem 96px}
   .bottom-nav{
@@ -1736,7 +1736,7 @@ const CONFIG = {
   TURN: { urls: '', username: '', credential: '' }
 };
 
-const BUILD = '2026-12-09.1';
+const BUILD = '2026-12-09.2';
 const CONFIGURED =
   !/YOUR-PROJECT-REF/.test(CONFIG.SUPABASE_URL) &&
   !/YOUR-SUPABASE-ANON/.test(CONFIG.SUPABASE_ANON_KEY);
